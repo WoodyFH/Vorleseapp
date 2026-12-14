@@ -1,0 +1,78 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 1216 >>
+stream
+BT /F1 8 Tf 60 812 Td (Journal of Example Maintenance, Vol. 4) Tj ET
+BT /F1 8 Tf 295 42 Td (1) Tj ET
+BT /F2 17 Tf 60 762 Td (Predictive Maintenance in Small Plants) Tj ET
+BT /F1 8 Tf 60 744 Td (jane.doe@example.org) Tj ET
+BT /F2 12 Tf 60 717 Td (1 Introduction) Tj ET
+BT /F1 10 Tf 60 692 Td (This study looks at how small plants) Tj ET
+BT /F1 10 Tf 60 680 Td (plan their maintenance work and why) Tj ET
+BT /F1 10 Tf 60 668 Td (many of them still wait until a mach-) Tj ET
+BT /F1 10 Tf 60 656 Td (ine fails \(Smith et al., 2021\). The) Tj ET
+BT /F1 10 Tf 60 644 Td (results show a clear pattern [3] for) Tj ET
+BT /F1 10 Tf 60 632 Td (pumps and compressors in daily use.) Tj ET
+BT /F1 10 Tf 320 692 Td (According to Lee \(2019\), planning) Tj ET
+BT /F1 10 Tf 320 680 Td (saves money in the long run, e.g. by) Tj ET
+BT /F1 10 Tf 320 668 Td (reducing night shifts. We found the) Tj ET
+BT /F1 10 Tf 320 656 Td (same effect on page 1 of this text) Tj ET
+BT /F1 10 Tf 320 644 Td (across all of the plants we visited) Tj ET
+BT /F1 10 Tf 320 632 Td (during the second year of the work.) Tj ET
+BT /F1 8 Tf 60 602 Td (Figure 1: Overview of the plants) Tj ET
+BT /F1 7 Tf 60 82 Td (1 Footnote text that should be dropped.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 877 >>
+stream
+BT /F1 8 Tf 60 812 Td (Journal of Example Maintenance, Vol. 4) Tj ET
+BT /F1 8 Tf 295 42 Td (2) Tj ET
+BT /F1 10 Tf 60 692 Td (This study looks at how small plants) Tj ET
+BT /F1 10 Tf 60 680 Td (plan their maintenance work and why) Tj ET
+BT /F1 10 Tf 60 668 Td (many of them still wait until a mach-) Tj ET
+BT /F1 10 Tf 60 656 Td (ine fails \(Smith et al., 2021\). The) Tj ET
+BT /F1 10 Tf 60 644 Td (results show a clear pattern [3] for) Tj ET
+BT /F1 10 Tf 60 632 Td (pumps and compressors in daily use.) Tj ET
+BT /F1 10 Tf 320 692 Td (Lee, K. \(2019\). Another title.) Tj ET
+BT /F1 10 Tf 320 680 Td (Publisher of the second title.) Tj ET
+BT /F1 10 Tf 320 668 Td (Meyer, A. \(2018\). Third title.) Tj ET
+BT /F1 10 Tf 320 656 Td (Publisher of the third title.) Tj ET
+BT /F2 12 Tf 60 582 Td (References) Tj ET
+BT /F1 10 Tf 60 562 Td (Smith, J. \(2021\). A title. Publisher.) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000402 00000 n 
+0000001669 00000 n 
+0000001805 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+2732
+%%EOF

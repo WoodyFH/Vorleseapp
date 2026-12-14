@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dev-dist/
+public/ort/
+public/espeak/
+# Eigene Test-PDFs bleiben lokal, das Repo ist öffentlich.
+test-fixtures/private/
+*.log
+.claude/
+*.report.txt
