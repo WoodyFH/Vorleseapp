@@ -81,7 +81,7 @@
           <span>Text mitlesen</span>
         </label>
         <a class="button quiet" href={href('doc', id)}>Text prüfen</a>
-        {#if doc}<button class="quiet" onclick={() => (exporting = true)}>Exportieren</button>{/if}
+        {#if doc}<button class="quiet" onclick={() => (exporting = true)}>Ganzen Text speichern</button>{/if}
       </div>
     </header>
 

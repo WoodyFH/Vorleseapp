@@ -212,7 +212,7 @@
           </button>
         {/if}
         {#if status.done}<a class="button" class:primary={status.done === status.total} href={href('play', id)}>Anhören</a>{/if}
-        <button class="quiet" onclick={() => (exporting = true)}>Exportieren</button>
+        <button class="quiet" onclick={() => (exporting = true)}>Ganzen Text speichern</button>
       </div>
       {#if error || (job.error && job.docId === id)}<p class="error" role="alert">{error || job.error}</p>{/if}
       {#if !status.total}<p class="small muted">Wähle mindestens ein Kapitel aus.</p>{/if}

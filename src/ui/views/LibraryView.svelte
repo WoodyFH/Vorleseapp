@@ -160,7 +160,7 @@
       <div class="stack">
         <button onclick={() => go('doc', menu!.id)}>Text prüfen</button>
         <button onclick={() => (mode = 'rename')}>Umbenennen</button>
-        <button onclick={() => (mode = 'export')}>Exportieren</button>
+        <button onclick={() => (mode = 'export')}>Ganzen Text speichern</button>
         <button class="danger" onclick={() => (mode = 'delete')}>Löschen</button>
         <button class="quiet" onclick={() => (menu = null)}>Schließen</button>
       </div>

@@ -20,7 +20,7 @@ Die Content-Security-Policy erlaubt keine anderen Ziele.
 1. Unter **Neu** Text einfügen oder eine PDF, DOCX, TXT oder MD wählen. Zeilen mit `#` werden zu Kapiteln.
 2. In der Kontrollansicht den Text prüfen. Durchgestrichene Zitate holst du durch Antippen zurück. Weggelassene Absätze lassen sich wieder mitlesen, Kapitel abwählen, Absätze bearbeiten.
 3. Stimme und Tempo wählen und **Umwandeln**. Nach dem ersten fertigen Kapitel kannst du schon zuhören.
-4. Unter **Exportieren** gibt es eine MP3, ein ZIP mit einer MP3 je Kapitel, WAV oder den bereinigten Text.
+4. Unter **Ganzen Text speichern** gibt es alles als eine MP3, ein ZIP mit einer MP3 je Kapitel, WAV oder den bereinigten Text. Auf dem iPhone wählst du danach „Teilen“ und „In Dateien sichern“.
 
 Lass den Bildschirm an, solange umgewandelt wird. Das Abspielen danach funktioniert auch bei gesperrtem Gerät.
 

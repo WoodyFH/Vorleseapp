@@ -3,6 +3,7 @@
   import type { Doc } from '../lib/types';
   import { formatBytes } from '../lib/util';
   import { audioFor } from '../storage/db';
+  import { renderStatus } from '../tts/render.svelte';
   import Dialog from './Dialog.svelte';
 
   let { doc, onclose }: { doc: Doc; onclose: () => void } = $props();
@@ -11,9 +12,12 @@
   let busy = $state(false);
   let error = $state('');
   let hasAudio = $state(false);
+  /** Noch nicht umgewandelte Kapitel würden in der Datei fehlen. */
+  let status = $state({ done: 0, total: 0 });
 
   $effect(() => {
     void audioFor(doc.id).then((list) => (hasAudio = list.length > 0));
+    void renderStatus($state.snapshot(doc) as Doc).then((s) => (status = { done: s.done, total: s.plan.length }));
   });
 
   async function prepare(kind: 'mp3' | 'zip' | 'wav' | 'txt') {
@@ -43,12 +47,18 @@
   }
 </script>
 
-<Dialog title="Exportieren" {onclose}>
+<Dialog title="Speichern" {onclose}>
+  {#if hasAudio && status.done < status.total}
+    <p class="hint" role="alert">
+      Erst {status.done} von {status.total} Kapiteln sind umgewandelt. Eine Audiodatei enthält jetzt nur diese. Schließe zuerst die
+      Umwandlung ab.
+    </p>
+  {/if}
   <div class="stack">
-    <button onclick={() => prepare('mp3')} disabled={busy || !hasAudio}>Eine MP3-Datei</button>
-    <button onclick={() => prepare('zip')} disabled={busy || !hasAudio}>MP3 je Kapitel als ZIP</button>
-    <button onclick={() => prepare('wav')} disabled={busy || !hasAudio}>WAV-Datei</button>
-    <button onclick={() => prepare('txt')} disabled={busy}>Bereinigter Text als TXT</button>
+    <button class:primary={!file} onclick={() => prepare('mp3')} disabled={busy || !hasAudio}>Ganzen Text als eine MP3</button>
+    <button onclick={() => prepare('zip')} disabled={busy || !hasAudio}>Kapitel einzeln als ZIP</button>
+    <button onclick={() => prepare('wav')} disabled={busy || !hasAudio}>Ganzen Text als WAV</button>
+    <button onclick={() => prepare('txt')} disabled={busy}>Nur den Text als TXT</button>
   </div>
   {#if !hasAudio}<p class="small muted">Audio gibt es erst nach dem Umwandeln.</p>{/if}
   <div role="status">
@@ -64,3 +74,11 @@
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <button class="quiet" onclick={onclose}>Schließen</button>
 </Dialog>
+
+<style>
+  .hint {
+    padding: var(--s3) var(--s4);
+    background: var(--accent-soft);
+    border-radius: var(--r2);
+  }
+</style>
