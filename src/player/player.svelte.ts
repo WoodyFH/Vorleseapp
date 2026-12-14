@@ -37,6 +37,8 @@ let url = '';
 let hashes = '';
 let stale = false;
 let lastSaved = 0;
+/** Nur wirklich Gehörtes oder Angesprungenes speichern, sonst verdrängt ein Gerät die Position des anderen. */
+let moved = false;
 let sleepTimer: ReturnType<typeof setInterval> | undefined;
 let sleepEnd = 0;
 let onPause: () => void = () => {};
@@ -75,8 +77,10 @@ function position(): Position | null {
 }
 
 async function save() {
+  if (!moved) return;
   const p = position();
   lastSaved = Date.now();
+  moved = !audio.paused;
   if (p) await putPosition(p);
 }
 
@@ -150,6 +154,7 @@ export const player = {
     const [doc, list, saved] = await Promise.all([getDoc(docId), audioFor(docId), getPosition(docId)]);
     if (playerState.docId && playerState.docId !== docId) await save();
     audio.pause();
+    moved = false;
     if (!doc || !list.length) {
       this.close();
       return;
@@ -199,7 +204,9 @@ export const player = {
 
   seek(time: number) {
     audio.currentTime = Math.max(0, Math.min(time, playerState.duration - 0.1));
+    moved = true;
     locate();
+    if (audio.paused) void save();
     updatePositionState();
   },
   skip(seconds: number) {
@@ -257,6 +264,7 @@ audio.addEventListener('timeupdate', () => {
 });
 audio.addEventListener('play', () => {
   playerState.playing = true;
+  moved = true;
   audio.playbackRate = settings.rate;
   updateMetadata();
   updatePositionState();

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { chapters, effectiveText, estimateSeconds, includedWords, START_CHAPTER } from '../../cleaning/pipeline';
   import { bus } from '../../lib/bus.svelte';
   import type { Block, Doc, Lang, RemovalReason } from '../../lib/types';
@@ -59,7 +60,12 @@
   });
   $effect(() => {
     void bus.changed;
-    void refreshStatus();
+    void untrack(async () => {
+      // Hat der Abgleich eine neuere Fassung gebracht?
+      const stored = await getDoc(id);
+      if (doc && stored && stored.updatedAt > doc.updatedAt) await load();
+      else await refreshStatus();
+    });
   });
 
   const list = $derived(doc ? chapters(doc) : []);
