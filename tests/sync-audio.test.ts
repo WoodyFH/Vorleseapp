@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { encodeMp3, mp3Duration } from '../src/audio/mp3';
 import { id3Tag, wavHeader } from '../src/audio/tags';
 import type { Doc } from '../src/lib/types';
-import { GitHubStore, synchronize, SyncError, type LocalAccess } from '../src/sync/github';
+import { synchronize, SyncError, type LocalAccess } from '../src/sync/github';
+import { fakeGitHub } from './fake-github';
 import { emptyIndex, planSync } from '../src/sync/merge';
 import { phonemeIds, joinClauses } from '../src/tts/phonemes';
 
@@ -18,37 +19,6 @@ const doc = (id: string, updatedAt: number, title = id): Doc => ({
   words: 2,
 });
 
-/** GitHub im Speicher, gerade genug von der Contents-API */
-function fakeGitHub(isPrivate = true) {
-  const files = new Map<string, { content: string; sha: string }>();
-  let counter = 0;
-  const fetcher = async (url: string, init: RequestInit = {}) => {
-    const path = new URL(url).pathname.replace('/repos/me/data', '');
-    const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-    if (path === '') return json({ private: isPrivate });
-    const name = path.replace('/contents/', '');
-    const file = files.get(name);
-    if (init.method === 'PUT') {
-      const body = JSON.parse(init.body as string) as { content: string; sha?: string };
-      if (file && body.sha !== file.sha) return json({}, 409);
-      files.set(name, { content: Buffer.from(body.content, 'base64').toString('utf8'), sha: String(++counter) });
-      return json({});
-    }
-    if (init.method === 'DELETE') {
-      files.delete(name);
-      return json({});
-    }
-    if (name.endsWith('/docs')) {
-      const list = [...files].filter(([k]) => k.startsWith(`${name}/`)).map(([k, v]) => ({ name: k.split('/').pop(), sha: v.sha }));
-      return list.length ? json(list) : json({}, 404);
-    }
-    if (!file) return json({}, 404);
-    if (String((init.headers as Record<string, string>).Accept).includes('raw')) return new Response(file.content);
-    return json({ sha: file.sha, content: Buffer.from(file.content).toString('base64') });
-  };
-  return { files, store: new GitHubStore({ repo: 'me/data', token: 't' }, fetcher) };
-}
-
 function device(...docs: Doc[]) {
   const state = { docs: new Map(docs.map((d) => [d.id, d])), deleted: {} as Record<string, number> };
   const access: LocalAccess = {
@@ -63,6 +33,9 @@ function device(...docs: Doc[]) {
       plan.deleteLocal.forEach((id) => state.docs.delete(id));
       state.deleted = plan.index.deleted;
     },
+    audio: async () => ({ local: {}, wanted: {} }),
+    readAudio: async () => undefined,
+    saveAudio: async () => {},
   };
   return { state, access };
 }

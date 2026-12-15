@@ -3,7 +3,8 @@
  * Download und manueller Import.
  */
 import { db } from '../storage/db';
-import type { Lang, StoredVoice, VoiceConfig } from '../lib/types';
+import type { Engine, Lang, StoredVoice, VoiceConfig } from '../lib/types';
+import { KOKORO_RATE, parseVoices } from './kokoro';
 
 const SOURCE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main';
 
@@ -15,9 +16,24 @@ export interface CatalogVoice {
   megabytes: number;
   license: string;
   speakers?: number;
+  engine?: Engine;
+  /** Nur Kokoro: Quelle von Modell und Stimm-Vektoren */
+  files?: { model: string; voices: string };
 }
 
+const MARTIN = 'https://huggingface.co/Godelaune/Kokoro-82M-ONNX-German-Martin/resolve/main';
+
 export const CATALOG: CatalogVoice[] = [
+  {
+    id: 'kokoro-de-martin',
+    lang: 'de',
+    engine: 'kokoro',
+    name: 'Martin (Kokoro)',
+    detail: 'Männlich, deutlich natürlicher, braucht viel Rechenzeit und Speicher',
+    megabytes: 327,
+    license: 'Apache-2.0',
+    files: { model: `${MARTIN}/kokoro-martin.onnx`, voices: `${MARTIN}/voices-martin.npz` },
+  },
   { id: 'de_DE-thorsten-medium', lang: 'de', name: 'Thorsten', detail: 'Männlich, mittlere Qualität, gute Wahl fürs Handy', megabytes: 63, license: 'CC0' },
   { id: 'de_DE-thorsten-high', lang: 'de', name: 'Thorsten hoch', detail: 'Männlich, hohe Qualität, rechnet deutlich länger', megabytes: 114, license: 'CC0' },
   { id: 'de_DE-kerstin-medium', lang: 'de', name: 'Kerstin', detail: 'Weiblich, mittlere Qualität', megabytes: 63, license: 'CC0' },
@@ -54,26 +70,49 @@ async function store(id: string, config: VoiceConfig, model: Blob, imported: boo
   await requestPersistence();
 }
 
-export async function downloadVoice(id: string, onProgress: (ratio: number) => void, signal?: AbortSignal) {
-  const url = voiceUrl(id);
-  const configResponse = await fetch(`${url}.json`, { signal });
-  if (!configResponse.ok) throw new Error(`Download fehlgeschlagen (${configResponse.status}).`);
-  const config = parseConfig(await configResponse.text());
-
+/** Lädt eine Datei und meldet den Fortschritt in Bytes. */
+async function fetchBlob(url: string, onBytes: (n: number) => void, signal?: AbortSignal): Promise<Blob> {
   const response = await fetch(url, { signal });
   if (!response.ok || !response.body) throw new Error(`Download fehlgeschlagen (${response.status}).`);
-  const total = Number(response.headers.get('content-length')) || (CATALOG.find((v) => v.id === id)?.megabytes ?? 63) * 1e6;
   const reader = response.body.getReader();
   const chunks: Uint8Array<ArrayBuffer>[] = [];
-  let received = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
     chunks.push(value as Uint8Array<ArrayBuffer>);
-    received += value.length;
-    onProgress(Math.min(1, received / total));
+    onBytes(value.length);
   }
-  await store(id, config, new Blob(chunks), false);
+  return new Blob(chunks);
+}
+
+async function downloadKokoro(id: string, onProgress: (ratio: number) => void, signal?: AbortSignal) {
+  const entry = CATALOG.find((v) => v.id === id)!;
+  const total = entry.megabytes * 1e6;
+  let received = 0;
+  const count = (n: number) => onProgress(Math.min(1, (received += n) / total));
+  const styles = parseVoices(new Uint8Array(await (await fetchBlob(entry.files!.voices, count, signal)).arrayBuffer()));
+  const model = await fetchBlob(entry.files!.model, count, signal);
+  const config: VoiceConfig = {
+    audio: { sample_rate: KOKORO_RATE },
+    espeak: { voice: 'de' },
+    inference: { noise_scale: 0, length_scale: 1, noise_w: 0 },
+    phoneme_id_map: {},
+    num_speakers: 1,
+  };
+  await (await db()).put('voices', { id, lang: 'de', engine: 'kokoro', config, styles: styles.buffer as ArrayBuffer, model, bytes: model.size + styles.byteLength, imported: false });
+  await requestPersistence();
+}
+
+export async function downloadVoice(id: string, onProgress: (ratio: number) => void, signal?: AbortSignal) {
+  if (CATALOG.find((v) => v.id === id)?.engine === 'kokoro') return downloadKokoro(id, onProgress, signal);
+  const url = voiceUrl(id);
+  const configResponse = await fetch(`${url}.json`, { signal });
+  if (!configResponse.ok) throw new Error(`Download fehlgeschlagen (${configResponse.status}).`);
+  const config = parseConfig(await configResponse.text());
+  const total = Number((await fetch(url, { method: 'HEAD', signal }).catch(() => null))?.headers.get('content-length')) || (CATALOG.find((v) => v.id === id)?.megabytes ?? 63) * 1e6;
+  let received = 0;
+  const model = await fetchBlob(url, (n) => onProgress(Math.min(1, (received += n) / total)), signal);
+  await store(id, config, model, false);
 }
 
 export async function importVoice(files: File[]) {

@@ -4,12 +4,12 @@
   import { DEFAULT_ABBREVIATIONS } from '../../cleaning/speech';
   import type { Lang, StoredVoice } from '../../lib/types';
   import { formatBytes } from '../../lib/util';
-  import { player } from '../../player/player.svelte';
+  import { isIOS, player } from '../../player/player.svelte';
   import { saveSettings, settings } from '../../storage/settings.svelte';
-  import { connect, disconnect, syncNow, syncState } from '../../sync/sync.svelte';
+  import { connect, disconnect, setAudioSync, syncNow, syncState } from '../../sync/sync.svelte';
   import { db } from '../../storage/db';
   import { sample } from '../../tts/render.svelte';
-  import { CATALOG, downloadVoice, importVoice, installedVoices, removeVoice, requestPersistence, voiceName } from '../../tts/voices';
+  import { CATALOG, downloadVoice, type CatalogVoice, importVoice, installedVoices, removeVoice, requestPersistence, voiceName } from '../../tts/voices';
 
   let installed = $state<StoredVoice[]>([]);
   let progress = $state<Record<string, number>>({});
@@ -45,7 +45,7 @@
         ...CATALOG.filter((v) => v.lang === lang),
         ...installed
           .filter((v) => v.lang === lang && !CATALOG.some((c) => c.id === v.id))
-          .map((v) => ({ id: v.id, lang, name: v.id, detail: 'Selbst importiert', megabytes: Math.round(v.bytes / 1e6), license: '' })),
+          .map((v): CatalogVoice => ({ id: v.id, lang, name: v.id, detail: 'Selbst importiert', megabytes: Math.round(v.bytes / 1e6), license: '' })),
       ],
     })),
   );
@@ -145,6 +145,11 @@
               <span>
                 <strong>{v.name}</strong>
                 <span class="small muted block">{v.detail}, {v.megabytes} MB{v.license ? `, Lizenz ${v.license}` : ''}</span>
+                {#if v.engine === 'kokoro'}
+                  <span class="small muted block">
+                    {isIOS ? 'Auf dem iPhone nicht möglich. Das Audio kommt per Abgleich vom Laptop.' : 'Rechnet deutlich länger als die anderen Stimmen. Am besten am Laptop, mit Netzteil und eingeschaltetem Bildschirm.'}
+                  </span>
+                {/if}
               </span>
             </label>
             <div class="row">
@@ -154,7 +159,7 @@
                 <button onclick={() => listen(v.id, group.lang)} disabled={!!testing}>{testing === v.id ? 'Lädt …' : 'Hörprobe'}</button>
                 <button class="quiet icon" onclick={() => remove(v.id)} aria-label="{voiceName(v.id)} löschen"><Trash size={18} strokeWidth={1.75} /></button>
               {:else}
-                <button onclick={() => get(v.id)}>Herunterladen</button>
+                <button onclick={() => get(v.id)} disabled={v.engine === 'kokoro' && isIOS}>Herunterladen</button>
               {/if}
             </div>
           </li>
@@ -231,12 +236,16 @@
   <section class="stack">
     <h2>Abgleich zwischen Geräten</h2>
     <p class="muted small">
-      Freiwillig. Texte und Hörpositionen wandern in ein privates GitHub-Repo, das dir gehört. Sie verlassen dabei dein Gerät. Audio und
-      Stimmen bleiben lokal, jedes Gerät wandelt selbst um.
+      Freiwillig. Texte, Hörpositionen und auf Wunsch das fertige Audio wandern in ein privates GitHub-Repo, das dir gehört. Sie verlassen dabei dein
+      Gerät. Stimmen bleiben lokal.
     </p>
     {#if syncState.configured}
       <p>Verbunden mit <strong>{syncState.repo}</strong></p>
       <p class="small" class:error={syncState.error} role="status">{syncState.busy ? 'Wird abgeglichen …' : syncState.message}</p>
+      <label class="check">
+        <input type="checkbox" checked={syncState.audio} onchange={(e) => setAudioSync(e.currentTarget.checked)} />
+        <span>Fertiges Audio mit abgleichen<span class="small muted block">Eine halbe Stunde Audio sind etwa 14 MB im Repo. Am Handy lohnt sich das nur im WLAN.</span></span>
+      </label>
       <div class="row">
         <button onclick={syncNow} disabled={syncState.busy}>Jetzt abgleichen</button>
         <button class="quiet" onclick={disconnect}>Verbindung trennen</button>

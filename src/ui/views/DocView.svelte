@@ -8,6 +8,7 @@
   import { settings } from '../../storage/settings.svelte';
   import { scheduleSync } from '../../sync/sync.svelte';
   import { cancelRender, job, renderOptions, renderStatus, startRender } from '../../tts/render.svelte';
+  import { isIOS } from '../../player/player.svelte';
   import { CATALOG, downloadVoice, installedVoices, voiceName } from '../../tts/voices';
   import ExportDialog from '../ExportDialog.svelte';
   import { href } from '../router.svelte';
@@ -77,12 +78,15 @@
     const local = installed.filter((v) => v.lang === lang).map((v) => ({ id: v.id, label: voiceName(v.id), local: true }));
     const remote = CATALOG.filter((v) => v.lang === lang && !installed.some((i) => i.id === v.id)).map((v) => ({
       id: v.id,
-      label: `${v.name} (${v.megabytes} MB laden)`,
+      label: v.engine === 'kokoro' && isIOS ? `${v.name} (nur am Laptop)` : `${v.name} (${v.megabytes} MB laden)`,
       local: false,
     }));
     return [...local, ...remote];
   });
   const voiceReady = $derived(!!doc && installed.some((v) => v.id === doc!.render!.voiceId));
+  const selected = $derived(CATALOG.find((v) => v.id === doc?.render?.voiceId));
+  /** Diese Stimme rechnet auf dem Gerät nicht. Das Audio kann trotzdem per Abgleich kommen. */
+  const unavailable = $derived(selected?.engine === 'kokoro' && isIOS && !voiceReady);
 
   /** Entfernte Blöcke eines Kapitels, die hintereinander stehen und denselben Grund haben */
   function groups(blocks: Block[]) {
@@ -207,13 +211,21 @@
         {#if running}
           <button onclick={cancelRender}>Abbrechen</button>
         {:else if download < 0 && (status.done < status.total || !status.total)}
-          <button class="primary" onclick={convert} disabled={!status.total}>
+          <button class="primary" onclick={convert} disabled={!status.total || unavailable}>
             {status.done || status.partial ? 'Weiter umwandeln' : voiceReady ? 'Umwandeln' : 'Stimme laden und umwandeln'}
           </button>
+        {/if}
+        {#if !running && status.total && status.done === status.total}
+          <button class="quiet" onclick={() => startRender(id, true)} title="Wendet geänderte Abkürzungen an und rechnet nur betroffene Kapitel neu">Mit aktuellen Einstellungen prüfen</button>
         {/if}
         {#if status.done}<a class="button" class:primary={status.done === status.total} href={href('play', id)}>Anhören</a>{/if}
         <button class="quiet" onclick={() => (exporting = true)}>Ganzen Text speichern</button>
       </div>
+      {#if unavailable}
+        <p class="small muted">Diese Stimme rechnet nur am Laptop. Wandle den Text dort um, das Audio kommt dann per Abgleich hierher. Oder wähle eine andere Stimme.</p>
+      {:else if selected?.engine === 'kokoro' && !running && status.done < status.total}
+        <p class="small muted">Diese Stimme rechnet deutlich länger als Piper. Stell das Gerät ans Netz und lass den Bildschirm an.</p>
+      {/if}
       {#if error || (job.error && job.docId === id)}<p class="error" role="alert">{error || job.error}</p>{/if}
       {#if !status.total}<p class="small muted">Wähle mindestens ein Kapitel aus.</p>{/if}
     </section>

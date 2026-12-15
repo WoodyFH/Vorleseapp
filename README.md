@@ -10,7 +10,7 @@ Textauszug, Bereinigung, Sprachsynthese und MP3-Erzeugung laufen im Browser auf 
 
 Ins Netz geht die App nur für zwei Dinge.
 
-1. Der einmalige Download einer Stimme von Hugging Face (`rhasspy/piper-voices`). Hugging Face leitet dabei auf `*.hf.co` um.
+1. Der einmalige Download einer Stimme von Hugging Face (`rhasspy/piper-voices` und für die Kokoro-Stimme `Godelaune/Kokoro-82M-ONNX-German-Martin`). Hugging Face leitet dabei auf `*.hf.co` um.
 2. Der freiwillige Abgleich mit einem privaten GitHub-Repo, falls du ihn einrichtest.
 
 Die Content-Security-Policy erlaubt keine anderen Ziele.
@@ -32,9 +32,15 @@ Lass den Bildschirm an, solange umgewandelt wird. Das Abspielen danach funktioni
 
 **iPhone und iPad (Safari)** Seite öffnen, Teilen-Symbol, „Zum Home-Bildschirm“. Bitte mach das, sonst kann iOS die gespeicherten Daten nach einigen Tagen ohne Besuch löschen. Die installierte App hat einen eigenen Speicher, lade Stimmen also erst dort.
 
+## Natürlichere Stimme mit Kokoro
+
+Neben den Piper-Stimmen gibt es **Martin (Kokoro)**, ein deutsches Modell mit deutlich natürlicherem Klang. Der Preis ist die Rechenzeit. Gemessen auf einem Laptop mit acht Kernen dauert die Umwandlung das Zwei- bis Dreifache der Spieldauer, ein Text von 30 Minuten braucht also etwa eine Stunde bis anderthalb. Das Modell ist 327 MB groß und braucht beim Rechnen gut 1 GB Arbeitsspeicher. Auf dem iPhone ist es deshalb gesperrt.
+
+Der Weg für unterwegs ist daher so. Am Laptop mit Martin umwandeln, das Audio über den Abgleich aufs Handy holen und dort hören. Texte und Audio müssen dafür in beiden Geräten im selben Repo-Abgleich hängen (siehe unten).
+
 ## Abgleich zwischen Laptop und Handy
 
-Texte, Kapitelauswahl und Hörpositionen lassen sich über ein eigenes GitHub-Repo abgleichen. Audio und Stimmen werden nicht übertragen, jedes Gerät wandelt selbst um.
+Texte, Kapitelauswahl, Hörpositionen und auf Wunsch das fertige Audio lassen sich über ein eigenes GitHub-Repo abgleichen. Stimmen werden nicht übertragen. Audio wandert kapitelweise als MP3 ins Repo und wird nur übernommen, wenn es zum aktuellen Text passt. Eine halbe Stunde Audio sind etwa 14 MB. Jede neue Fassung bleibt im Verlauf des Repos erhalten, das Repo wächst also mit. Den Audio-Abgleich schaltest du in den Einstellungen ab.
 
 1. Ein **privates** Repo mit README anlegen. In öffentliche Repos schreibt die App nicht.
 2. Unter [Fine-grained tokens](https://github.com/settings/personal-access-tokens/new) einen Token nur für dieses Repo erstellen, mit „Contents“ auf „Read and write“.
@@ -87,6 +93,8 @@ Zwei Entscheidungen weichen vom ersten Entwurf ab.
 - iOS hält JavaScript im Hintergrund an. Umwandeln geht deshalb nur bei geöffneter App und eingeschaltetem Bildschirm.
 - Der Sperrbildschirm von iOS zeigt entweder Sekundensprünge oder Kapiteltasten. Die App nutzt dort 15 Sekunden zurück und 30 vor.
 - Stimmen in hoher Qualität rechnen deutlich länger und brauchen mehr Speicher. Auf dem Handy sind die mittleren die bessere Wahl.
+- Kokoro läuft nur mit einem Thread. Mehrere Threads scheitern an der Sicherheitsrichtlinie der App, und die kleine, komprimierte Fassung des Modells war im Browser nicht schneller.
+- Ich habe die Kokoro-Stimme technisch geprüft (Ausgabe, Dauer, Pegel), aber nicht angehört. Ob dir der Klang gefällt, hörst du selbst am besten.
 - Das Teilen-Menü (Web Share Target) gibt es nur auf Android.
 
 ## Stimmen und ihre Lizenzen
@@ -96,6 +104,7 @@ Die App liefert keine Stimmen mit. Beim Weitergeben erzeugter Audiodateien gilt 
 | Stimme | Lizenz |
 |---|---|
 | Thorsten (mittel, hoch, emotional), Kerstin | CC0 |
+| Martin (Kokoro) | Apache-2.0 |
 | Lessac | [Blizzard 2013, nur Forschung](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html) |
 | Ryan | CC BY-NC-SA 4.0 (nicht kommerziell) |
 | Alba | CC BY 4.0 |
@@ -110,6 +119,7 @@ Vorleser steht unter der [GPL-3.0](LICENSE), weil espeak-ng und Piper unter der 
 | Bibliothek | Zweck | Lizenz |
 |---|---|---|
 | [espeak-phonemizer](https://github.com/bernardoviotti/espeak-phonemizer) 0.2.0 mit [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | Phoneme | GPL-3.0 |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Vokabular, Architektur) mit den deutschen Feinabstimmungen von [kikiri-tts](https://github.com/semidark/kikiri-tts) und der ONNX-Fassung von [Godelaune](https://huggingface.co/Godelaune/Kokoro-82M-ONNX-German-Martin) | Stimme Martin | Apache-2.0 |
 | [onnxruntime-web](https://github.com/microsoft/onnxruntime) 1.18.0 (mit protobufjs, flatbuffers, long, guid-typescript, platform) | Inferenz | MIT (Abhängigkeiten BSD-3-Clause, Apache-2.0, ISC, MIT) |
 | [pdf.js](https://github.com/mozilla/pdf.js) | PDF | Apache-2.0 |
 | [mammoth](https://github.com/mwilliamson/mammoth.js) (mit JSZip, pako, xmlbuilder, underscore, @xmldom/xmldom und weiteren) | DOCX | BSD-2-Clause (Abhängigkeiten MIT, BSD, Zlib) |

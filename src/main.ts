@@ -4,6 +4,7 @@ import { mount } from 'svelte';
 import { setPauseHandler, player } from './player/player.svelte';
 import { loadSettings } from './storage/settings.svelte';
 import { loadSyncConfig, scheduleSync, syncNow } from './sync/sync.svelte';
+import { renderHooks } from './tts/render.svelte';
 import { requestPersistence } from './tts/voices';
 import App from './ui/App.svelte';
 import { pwa } from './ui/pwa.svelte';
@@ -14,6 +15,8 @@ mount(App, { target: document.getElementById('app')! });
 
 void requestPersistence();
 setPauseHandler(() => scheduleSync(1000));
+// Fertiges Audio gleich aufs andere Gerät, aber nicht nach jedem Kapitel einzeln.
+renderHooks.chapterDone = () => scheduleSync(20_000);
 void syncNow().then(() => player.restore());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') void syncNow().then(() => player.restore());

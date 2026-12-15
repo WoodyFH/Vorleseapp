@@ -49,6 +49,8 @@ export interface RenderOptions {
   /** Sekunden */
   sentencePause: number;
   paragraphPause: number;
+  /** Abkürzungen und Jahreszahl-Einstellung zum Zeitpunkt der Umwandlung. Damit rechnen alle Geräte gleich. */
+  speech?: { abbreviations: [string, string][]; readYear: boolean };
 }
 
 export interface Doc {
@@ -100,6 +102,8 @@ export interface ChapterAudio {
   duration: number;
   sampleRate: number;
   sentences: Timing[];
+  /** Zeitpunkt der Umwandlung, für den Abgleich zwischen Geräten */
+  renderedAt?: number;
 }
 
 export interface Position {
@@ -123,10 +127,17 @@ export interface VoiceConfig {
   language?: { code?: string; family?: string };
 }
 
+export type Engine = 'piper' | 'kokoro';
+
 export interface StoredVoice {
   id: string;
   lang: Lang;
+  /** Fehlt bei älteren Einträgen, dann Piper. */
+  engine?: Engine;
+  /** Bei Kokoro nur Abtastrate und espeak-Stimme, der Rest bleibt leer. */
   config: VoiceConfig;
+  /** Nur Kokoro: Stimm-Vektoren (510 × 256, float32) */
+  styles?: ArrayBuffer;
   model: Blob;
   bytes: number;
   imported: boolean;

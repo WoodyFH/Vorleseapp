@@ -20,10 +20,13 @@ export const job = $state({
   error: '',
 });
 
+/** Wird nach jedem fertigen Kapitel gerufen, z. B. für den Abgleich. */
+export const renderHooks = { chapterDone: () => {} };
+
 let worker: Worker | undefined;
 let wakeLock: WakeLockSentinel | undefined;
 
-const speechOptions = (doc: Doc) => ({ abbreviations: settings.abbreviations[doc.lang], readYear: settings.readYear });
+const speechOptions = (doc: Doc) => ({ abbreviations: $state.snapshot(settings.abbreviations[doc.lang]), readYear: settings.readYear });
 
 export function renderOptions(doc: Doc): RenderOptions {
   return (
@@ -74,11 +77,21 @@ export function cancelRender() {
   bus.changed++;
 }
 
-export async function startRender(docId: string) {
+/**
+ * @param refresh Einstellungen für Abkürzungen neu übernehmen. Sonst bleibt der Stand der ersten Umwandlung,
+ *   damit Audio von anderen Geräten gültig bleibt.
+ */
+export async function startRender(docId: string, refresh = false) {
   cancelRender();
   const doc = await getDoc(docId);
   if (!doc) return;
+  const before = JSON.stringify(doc.render ?? null);
   doc.render = renderOptions(doc);
+  if (refresh || !doc.render.speech) {
+    doc.render.speech = { abbreviations: structuredClone($state.snapshot(settings.abbreviations[doc.lang])), readYear: settings.readYear };
+  }
+  // Ändert sich etwas, muss es auch auf die anderen Geräte.
+  if (JSON.stringify(doc.render) !== before) doc.updatedAt = Date.now();
   await putDoc(doc);
 
   job.docId = docId;
@@ -141,6 +154,7 @@ export async function startRender(docId: string) {
       job.chaptersDone++;
       await player.refresh(docId);
       bus.changed++;
+      renderHooks.chapterDone();
     } else if (data.type === 'done') {
       cancelRender();
       job.progress = 1;

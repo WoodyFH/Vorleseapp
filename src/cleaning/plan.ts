@@ -15,8 +15,10 @@ export interface PlannedChapter {
 export function buildPlan(
   doc: Doc,
   render: RenderOptions,
-  speech: { abbreviations: Abbreviation[]; readYear: boolean },
+  fallback: { abbreviations: Abbreviation[]; readYear: boolean },
 ): PlannedChapter[] {
+  // Ein Schnappschuss im Dokument sorgt dafür, dass jedes Gerät denselben Text spricht und denselben Hash bekommt.
+  const speech = render.speech ?? fallback;
   const plan: PlannedChapter[] = [];
   for (const chapter of chapters(doc)) {
     if (!chapter.included) continue;

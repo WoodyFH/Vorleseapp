@@ -62,6 +62,7 @@ async function renderChapter(docId: string, chapter: PlannedChapter, options: Re
     duration: mp3Duration(data),
     sampleRate,
     sentences: timings,
+    renderedAt: Date.now(),
   });
   const tx = store.transaction('segments', 'readwrite');
   for (const key of await tx.store.index('doc').getAllKeys(docId)) {
@@ -74,14 +75,14 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const request = event.data;
   try {
     if (request.type === 'sample') {
-      const config = await loadVoice(request.voiceId);
+      const sampleRate = await loadVoice(request.voiceId);
       const pcm = await synthesize(request.text, request.speakerId, request.tempo);
-      send({ type: 'sample', mp3: encodeMp3([pcm], config.audio.sample_rate) });
+      send({ type: 'sample', mp3: encodeMp3([pcm], sampleRate) });
       return;
     }
-    const config = await loadVoice(request.options.voiceId);
+    const sampleRate = await loadVoice(request.options.voiceId);
     for (const chapter of request.chapters) {
-      await renderChapter(request.docId, chapter, request.options, config.audio.sample_rate);
+      await renderChapter(request.docId, chapter, request.options, sampleRate);
       send({ type: 'chapter', chapterId: chapter.chapterId });
     }
     send({ type: 'done' });
